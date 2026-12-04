@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trivia APF" />
+  <title>Trivia APF - Examen General</title>
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --card-bg: rgba(15, 23, 42, 0.84);
+      --card-border: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overflow-x: hidden;
+      position: relative;
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Fondo de arquitectura gubernamental desenfocado al 30% */
+    .bg-architecture {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: url('https://images.unsplash.com/photo-1585464231875-d9ef1f5ad396?auto=format&fit=crop&w=1200&q=80');
+      background-size: cover;
+      background-position: center;
+      filter: blur(8px);
+      transform: scale(1.06);
+      opacity: 0.30;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 20%, rgba(15, 23, 42, 0.45), rgba(11, 17, 32, 0.88));
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 4px 8px;
+    }
+
+    .app-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .app-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Insignias en 2 filas (1-5 arriba, 6-9 abajo) */
+    .badges-wrapper {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      margin: 6px 0 12px;
+      backdrop-filter: blur(12px);
+    }
+
+    .badges-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .badges-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .badges-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .badge-item {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .badge-num {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      line-height: 1;
+    }
+
+    .badge-prog {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .badge-item.mastered {
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .badge-item.mastered .badge-num {
+      color: #ffffff;
+    }
+
+    .badge-item.mastered .badge-prog {
+      color: #fef08a;
+    }
+
+    /* Contenedor Ruleta */
+    .wheel-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6px 0;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: min(84vw, 340px);
+      height: min(84vw, 340px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 26px solid #facc15;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65));
+      z-index: 10;
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(30, 41, 59, 0.9);
+      cursor: pointer;
+    }
+
+    .hint-text {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Footer / Acciones */
+    .bottom-actions {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0 14px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .action-btn.errors-btn {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(127, 29, 29, 0.35);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-btn:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    /* Modal / Pantalla de Pregunta */
+    .modal-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(16px);
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .modal-screen.active {
+      display: flex;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .topic-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fff;
+      display: inline-block;
+    }
+
+    .law-tag {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .timer-box {
+      min-width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .timer-box.warning {
+      border-color: var(--danger);
+      color: #fca5a5;
+      animation: pulse 0.6s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      font-size: 1.04rem;
+      line-height: 1.48;
+      font-weight: 600;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text-main);
+      font-size: 0.94rem;
+      line-height: 1.38;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .option-btn.correct {
+      background: rgba(22, 163, 74, 0.28);
+      border-color: var(--success);
+      color: #bbf7d0;
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: rgba(220, 38, 38, 0.28);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .fundamento-card {
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fundamento-card.visible {
+      display: flex;
+    }
+
+    .fundamento-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .fundamento-text {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .next-btn {
+      margin-top: 4px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .next-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-architecture"></div>
+  <div class="bg-overlay"></div>
+
+  <header>
+    <div>
+      <div class="app-title">TRIVIA APF 2026</div>
+      <div class="app-subtitle">Temario General · 90 Reactivos</div>
+    </div>
+    <button id="soundToggleBtn" class="icon-btn" title="Sonido">🔊</button>
+  </header>
+
+  <section class="badges-wrapper">
+    <div class="badges-label">Dominio por Tema (3 aciertos = Insignia)</div>
+    <div class="badges-row" id="badgesRow1"></div>
+    <div class="badges-row" id="badgesRow2"></div>
+  </section>
+
+  <main class="wheel-section">
+    <div class="wheel-container">
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="680" height="680"></canvas>
+    </div>
+    <div class="hint-text" id="hintText">Toca el centro <strong>GIRAR</strong> de la ruleta</div>
+  </main>
+
+  <footer class="bottom-actions">
+    <button id="reviewErrorsBtn" class="action-btn errors-btn" disabled>
+      🔁 Repasar fallos (<span id="errorCount">0</span>)
+    </button>
+    <button id="resetProgressBtn" class="action-btn" style="flex: 0.55;">
+      ↺ Reiniciar
+    </button>
+  </footer>
+
+  <!-- Pantalla de Pregunta -->
+  <div class="modal-screen" id="questionModal">
+    <div class="q-header">
+      <div>
+        <span class="topic-pill" id="qTopicPill">Tema 1</span>
+        <div class="law-tag" id="qLawTag">CPEUM · Art. 1</div>
+      </div>
+      <div class="timer-box" id="timerBox">30</div>
+    </div>
+
+    <div class="question-card" id="qText">¿Pregunta?</div>
+    <div class="options-list" id="optionsList"></div>
+
+    <div class="fundamento-card" id="fundamentoCard">
+      <div class="fundamento-title" id="resultTitle">Fundamento Legal</div>
+      <div class="fundamento-text" id="fundamentoText"></div>
+      <button class="next-btn" id="nextQuestionBtn">Continuar</button>
+    </div>
+  </div>
+
+  <script>
+    const PREGUNTAS = [
+  {
+    "id": 1,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 1",
+    "pregunta": "¿Qué principio ordena el artículo 1o. constitucional aplicar cuando varias normas protegen un mismo derecho humano?",
+    "opciones": [
+      "Principio de legalidad estricta",
+      "Principio pro persona (la protección más amplia)",
+      "Principio de definitividad",
+      "Principio de supremacía jerárquica"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 1o. CPEUM: Las normas relativas a los derechos humanos se interpretarán favoreciendo en todo tiempo a las personas la protección más amplia (principio pro persona)."
+  },
+  {
+    "id": 2,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 14",
+    "pregunta": "El artículo 14 de la Constitución establece que a ninguna ley se dará efecto retroactivo:",
+    "opciones": [
+      "En ningún caso bajo ninguna circunstancia",
+      "En perjuicio de persona alguna",
+      "Salvo que lo ordene el Ejecutivo Federal",
+      "Únicamente en materia fiscal y administrativa"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 14 CPEUM, primer párrafo: A ninguna ley se dará efecto retroactivo en perjuicio de persona alguna."
+  },
+  {
+    "id": 3,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 16",
+    "pregunta": "¿Qué requisitos indispensables debe cumplir todo acto de molestia de una autoridad según el artículo 16 constitucional?",
+    "opciones": [
+      "Ser notificado en el Diario Oficial de la Federación con 5 días de anticipación",
+      "Constar en mandamiento escrito de autoridad competente, fundado y motivado",
+      "Contar con la firma del titular de la Secretaría de Gobernación",
+      "Ser emitido únicamente por un Juez de Distrito"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 16 CPEUM: Nadie puede ser molestado en su persona, familia, domicilio, papeles o posesiones, sino en virtud de mandamiento escrito de la autoridad competente, que funde y motive la causa legal del procedimiento."
+  },
+  {
+    "id": 4,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 49",
+    "pregunta": "Según el artículo 49 de la Constitución, el Supremo Poder de la Federación se divide para su ejercicio en:",
+    "opciones": [
+      "2 poderes: Ejecutivo y Judicial",
+      "3 poderes: Legislativo, Ejecutivo y Judicial",
+      "4 poderes, incluyendo el Electoral",
+      "5 poderes, incluyendo el Municipal y Autónomo"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 49 CPEUM: El Supremo Poder de la Federación se divide para su ejercicio en Legislativo, Ejecutivo y Judicial."
+  },
+  {
+    "id": 5,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 74",
+    "pregunta": "¿Qué órgano tiene la facultad exclusiva de aprobar anualmente el Presupuesto de Egresos de la Federación y revisar la Cuenta Pública?",
+    "opciones": [
+      "La Cámara de Senadores",
+      "La Cámara de Diputados",
+      "La Secretaría de Hacienda y Crédito Público",
+      "La Suprema Corte de Justicia de la Nación"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 74, fracciones IV y VI, CPEUM: Es facultad exclusiva de la Cámara de Diputados aprobar anualmente el Presupuesto de Egresos y revisar la Cuenta Pública del año anterior."
+  },
+  {
+    "id": 6,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 80",
+    "pregunta": "Según el artículo 80 constitucional, el ejercicio del Supremo Poder Ejecutivo de la Unión se deposita en:",
+    "opciones": [
+      "El Congreso de la Unión",
+      "El Gabinete legal y ampliado en forma colegiada",
+      "Una sola persona, que se denominará Presidente de los Estados Unidos Mexicanos",
+      "El Presidente y los Secretarios de Estado de manera conjunta"
+    ],
+    "respuestaCorrecta": 2,
+    "fundamento": "Art. 80 CPEUM: Se deposita el ejercicio del Supremo Poder Ejecutivo de la Unión en un solo individuo, que se denominará 'Presidente de los Estados Unidos Mexicanos'."
+  },
+  {
+    "id": 7,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 90",
+    "pregunta": "De acuerdo con el artículo 90 de la Constitución, la Administración Pública Federal será:",
+    "opciones": [
+      "Únicamente centralizada",
+      "Únicamente paraestatal y autónoma",
+      "Centralizada y paraestatal, conforme a la Ley Orgánica que expida el Congreso",
+      "Centralizada, paraestatal y municipal"
+    ],
+    "respuestaCorrecta": 2,
+    "fundamento": "Art. 90 CPEUM: La Administración Pública Federal será centralizada y paraestatal conforme a la Ley Orgánica que expida el Congreso."
+  },
+  {
+    "id": 8,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "LOAPF",
+    "articulo": "Art. 26",
+    "pregunta": "¿Cuántas Secretarías de Estado enumera el artículo 26 de la LOAPF tras la creación de la Secretaría Anticorrupción y Buen Gobierno y las demás nuevas dependencias?",
+    "opciones": [
+      "19 Secretarías de Estado",
+      "20 Secretarías de Estado",
+      "22 Secretarías de Estado",
+      "25 Secretarías de Estado"
+    ],
+    "respuestaCorrecta": 2,
+    "fundamento": "Art. 26 LOAPF: Son 22 Secretarías de Estado, sumando Secretaría Anticorrupción y Buen Gobierno; Ciencia, Humanidades, Tecnología e Innovación; Secretaría de las Mujeres; y la Agencia de Transformación Digital y Telecomunicaciones."
+  },
+  {
+    "id": 9,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "LOAPF",
+    "articulo": "Arts. 17 y 45",
+    "pregunta": "¿Cuál es la diferencia fundamental entre un órgano administrativo desconcentrado (art. 17) y una entidad paraestatal (art. 45)?",
+    "opciones": [
+      "El desconcentrado tiene personalidad jurídica propia y el paraestatal no",
+      "El desconcentrado está jerárquicamente subordinado a una Secretaría; la entidad paraestatal tiene personalidad jurídica y patrimonio propios",
+      "No existe diferencia, ambos son organismos autónomos constitucionales",
+      "Las entidades paraestatales dependen directamente del Poder Legislativo"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Arts. 17 y 45 LOAPF: El órgano desconcentrado forma parte de una Secretaría y está subordinado a ella; la entidad paraestatal (organismos descentralizados, empresas de participación estatal y fideicomisos) es distinta de la administración centralizada."
+  },
+  {
+    "id": 10,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "LOAPF",
+    "articulo": "Art. 37",
+    "pregunta": "De acuerdo con el artículo 37 de la LOAPF, ¿qué dependencia organiza y coordina el sistema de control interno y la evaluación de la gestión gubernamental en la APF?",
+    "opciones": [
+      "La Secretaría de Hacienda y Crédito Público",
+      "La Secretaría Anticorrupción y Buen Gobierno",
+      "La Auditoría Superior de la Federación",
+      "La Secretaría de Gobernación"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 37 LOAPF: Corresponde a la Secretaría Anticorrupción y Buen Gobierno (antes SFP) organizar y coordinar el sistema de control interno, la evaluación de la gestión gubernamental y la vigilancia del cumplimiento de obligaciones administrativas."
+  },
+  {
+    "id": 11,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 1",
+    "pregunta": "¿Qué ordenamiento tiene por objeto establecer las normas y principios básicos conforme a los cuales se llevará a cabo la Planeación Nacional del Desarrollo?",
+    "opciones": [
+      "La Ley Federal de Presupuesto y Responsabilidad Hacendaria",
+      "La Ley de Planeación",
+      "La Ley Orgánica de la Administración Pública Federal",
+      "La Ley General de Contabilidad Gubernamental"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 1 de la Ley de Planeación: Sus disposiciones son de orden público e interés social y establecen las normas y principios básicos para la Planeación Nacional del Desarrollo."
+  },
+  {
+    "id": 12,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 2",
+    "pregunta": "¿Cuántos principios rigen la planeación nacional del desarrollo según el artículo 2 de la Ley de Planeación?",
+    "opciones": [
+      "5 principios",
+      "8 principios",
+      "11 principios",
+      "13 principios"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 2 de la Ley de Planeación: Enumera 8 principios (soberanía, régimen democrático/laico/federal, igualdad de derechos, derechos humanos, pacto federal y municipio libre, equilibrio de producción/empleo, perspectiva de género y factibilidad cultural)."
+  },
+  {
+    "id": 13,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 3",
+    "pregunta": "Según el artículo 3 de la Ley de Planeación, la planeación nacional del desarrollo se entiende como:",
+    "opciones": [
+      "Un trámite presupuestal anual exclusivo de la SHCP",
+      "La ordenación racional y sistemática de acciones para transformar la realidad del país conforme a la Constitución y la ley",
+      "La integración del Presupuesto de Egresos de la Federación",
+      "Un acuerdo político entre las cámaras del Congreso"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 3 de la Ley de Planeación: Es la ordenación racional y sistemática de acciones que busca transformar la realidad del país, fijando objetivos, metas, estrategias y prioridades."
+  },
+  {
+    "id": 14,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 9",
+    "pregunta": "¿Qué dependencia da seguimiento a los avances del Plan Nacional de Desarrollo y dónde publica esa información?",
+    "opciones": [
+      "La Secretaría de Gobernación en el Diario Oficial de la Federación",
+      "La Secretaría de Hacienda y Crédito Público (SHCP) en el Portal de Transparencia Presupuestaria",
+      "La Secretaría Anticorrupción y Buen Gobierno en CompraNet",
+      "El INEGI en su boletín trimestral"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 9 de la Ley de Planeación: La SHCP da seguimiento con base en el Sistema de Evaluación del Desempeño y publica la información en el Portal de Transparencia Presupuestaria."
+  },
+  {
+    "id": 15,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 9",
+    "pregunta": "Las dependencias y entidades de la Administración Pública Federal deben planear y conducir sus actividades con sujeción a:",
+    "opciones": [
+      "Las instrucciones verbales de su titular",
+      "Los objetivos y prioridades de la planeación nacional del desarrollo",
+      "Únicamente su manual de organización interno",
+      "Los criterios de la Auditoría Superior de la Federación"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 9 de la Ley de Planeación: Las dependencias y entidades deberán planear y conducir sus actividades con sujeción a los objetivos y prioridades de la planeación nacional del desarrollo."
+  },
+  {
+    "id": 16,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 20",
+    "pregunta": "¿Quién es el responsable de elaborar y remitir el Plan Nacional de Desarrollo?",
+    "opciones": [
+      "La Cámara de Diputados",
+      "El Ejecutivo Federal, con la participación de los grupos sociales interesados",
+      "La Comisión Permanente del Congreso de la Unión",
+      "La Conferencia Nacional de Gobernadores"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 20 y 21 de la Ley de Planeación: El Plan Nacional de Desarrollo lo elabora el Ejecutivo Federal con participación de la sociedad."
+  },
+  {
+    "id": 17,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 21",
+    "pregunta": "¿En qué plazo máximo debe el Presidente enviar el Plan Nacional de Desarrollo a la Cámara de Diputados?",
+    "opciones": [
+      "Dentro de los primeros 30 días de su toma de posesión",
+      "A más tardar el último día hábil de febrero del año siguiente a su toma de posesión",
+      "El 1 de septiembre de su primer año de gobierno",
+      "A más tardar el 15 de noviembre junto con el paquete económico"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 21 de la Ley de Planeación: El Presidente lo envía a más tardar el último día hábil de febrero del año siguiente a su toma de posesión."
+  },
+  {
+    "id": 18,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 21",
+    "pregunta": "¿De cuánto tiempo es el plazo de la Cámara de Diputados para aprobar el PND y cuál es la proyección mínima que debe contener el Plan?",
+    "opciones": [
+      "1 mes para aprobar y proyección de 6 años",
+      "2 meses para aprobar y proyecciones de por lo menos 20 años",
+      "3 meses para aprobar y proyección de 10 años",
+      "45 días hábiles para aprobar y proyección de 12 años"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 21 de la Ley de Planeación: La Cámara debe aprobarlo dentro de 2 meses (si no se pronuncia, se entiende aprobado), debe contener proyecciones de al menos 20 años y publicarse en el DOF en máximo 20 días naturales."
+  },
+  {
+    "id": 19,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 29",
+    "pregunta": "¿Quién somete los programas sectoriales a la consideración y aprobación del Presidente de la República?",
+    "opciones": [
+      "La Cámara de Senadores",
+      "La dependencia coordinadora del sector correspondiente, previo dictamen de la SHCP",
+      "El órgano interno de control de cada entidad",
+      "La Secretaría Anticorrupción y Buen Gobierno"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 29 de la Ley de Planeación: Los programas sectoriales los somete la dependencia coordinadora del sector previo dictamen de la SHCP; los regionales y especiales los somete directamente la SHCP."
+  },
+  {
+    "id": 20,
+    "temaId": 2,
+    "temaNombre": "Planeación Nacional del Desarrollo",
+    "ley": "Ley de Planeación",
+    "articulo": "Art. 15",
+    "pregunta": "De acuerdo con el artículo 15 de la Ley de Planeación, ¿a quién corresponde coordinar las actividades de planeación nacional del desarrollo en la APF?",
+    "opciones": [
+      "A la Secretaría de Gobernación",
+      "A la Secretaría de Hacienda y Crédito Público",
+      "A la Oficina de la Presidencia de la República",
+      "Al Consejo Nacional de Evaluación de la Política de Desarrollo Social"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 15 de la Ley de Planeación: Corresponde a la Secretaría de Hacienda y Crédito Público coordinar las actividades de planeación nacional del desarrollo y elaborar el Plan Nacional de Desarrollo tomando en cuenta las propuestas de dependencias y entidades."
+  },
+  {
+    "id": 21,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 7",
+    "pregunta": "¿Cuántos principios deben observar las personas servidoras públicas en el desempeño de su empleo, cargo o comisión según el artículo 7 de la LGRA?",
+    "opciones": [
+      "8 principios",
+      "10 principios",
+      "13 principios (incluyendo austeridad y racionalidad en el uso de recursos)",
+      "15 principios"
+    ],
+    "respuestaCorrecta": 2,
+    "fundamento": "Art. 7 LGRA: Son 13 principios: austeridad, disciplina, legalidad, objetividad, profesionalismo, honradez, lealtad, imparcialidad, integridad, rendición de cuentas, eficacia, eficiencia y racionalidad."
+  },
+  {
+    "id": 22,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 11",
+    "pregunta": "Si la Auditoría Superior de la Federación (ASF) detecta una falta administrativa NO GRAVE durante su fiscalización, ¿qué debe hacer?",
+    "opciones": [
+      "Sancionar directamente con destitución al servidor público",
+      "Dar cuenta al Órgano Interno de Control competente para que continúe la investigación",
+      "Archivar el expediente por falta de competencia",
+      "Presentar denuncia penal ante el Ministerio Público"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 11 LGRA: La ASF investiga y substancia faltas graves; si detecta una falta no grave, da cuenta al Órgano Interno de Control para que continúe la investigación."
+  },
+  {
+    "id": 23,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Arts. 32 y 33",
+    "pregunta": "¿Cuáles son los plazos legales para presentar la declaración de situación patrimonial inicial, de modificación y de conclusión?",
+    "opciones": [
+      "30 días inicial, abril modificación y 30 días conclusión",
+      "60 días naturales inicial, mes de mayo modificación y 60 días naturales conclusión",
+      "90 días hábiles inicial, junio modificación y 90 días hábiles conclusión",
+      "15 días inicial, enero modificación y 45 días conclusión"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 33 LGRA: Inicial dentro de los 60 días naturales siguientes a la toma de posesión; modificación durante el mes de mayo; conclusión dentro de los 60 días naturales siguientes a la conclusión."
+  },
+  {
+    "id": 24,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 33",
+    "pregunta": "¿Qué consecuencia ocurre si la omisión de presentar la declaración patrimonial inicial o de modificación continúa por más de 30 días naturales después del requerimiento por escrito?",
+    "opciones": [
+      "Se impone únicamente una amonestación privada",
+      "El nombramiento o contrato queda sin efectos y la persona es separada del cargo",
+      "Se descuenta el 50% del salario durante 3 meses",
+      "Se inhabilita por 10 años automáticamente"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 33 LGRA: Si la omisión de la inicial o de modificación continúa 30 días naturales después del requerimiento, el nombramiento o contrato queda sin efectos; si omite la de conclusión, la sanción es inhabilitación de 3 meses a 1 año."
+  },
+  {
+    "id": 25,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 52",
+    "pregunta": "La falta administrativa grave de COHECHO consiste en que el servidor público:",
+    "opciones": [
+      "Se apropie de bienes muebles de la oficina para venderlos",
+      "Exija, acepte, obtenga o pretenda obtener, por sí o a través de terceros, algún beneficio no comprendido en su remuneración",
+      "Asigne presupuesto público a un programa distinto al aprobado",
+      "No presente su declaración de intereses en mayo"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 52 LGRA: Incurre en cohecho el servidor público que exija, acepte, obtenga o pretenda obtener, por sí o a través de terceros, con motivo de sus funciones, cualquier beneficio no comprendido en su remuneración."
+  },
+  {
+    "id": 26,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 53",
+    "pregunta": "El PECULADO, como falta administrativa grave, se configura cuando el servidor público:",
+    "opciones": [
+      "Autorice, solicite o realice actos para el uso o apropiación, para sí o para terceros, de recursos públicos sin fundamento jurídico",
+      "Reciba un regalo de un proveedor",
+      "Llegue tarde de manera reiterada a sus labores",
+      "Desvíe recursos hacia otra partida presupuestal"
+    ],
+    "respuestaCorrecta": 0,
+    "fundamento": "Art. 53 LGRA: Incurre en peculado el servidor público que autorice, solicite o realice actos para el uso o apropiación para sí mismo o para terceros de recursos públicos (materiales, humanos o financieros) sin fundamento jurídico."
+  },
+  {
+    "id": 27,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 54",
+    "pregunta": "El DESVÍO DE RECURSOS PÚBLICOS consiste en:",
+    "opciones": [
+      "Extraviar un expediente administrativo",
+      "Autorizar, solicitar o realizar actos para la asignación o transferencia de recursos públicos a fines distintos a los previstos",
+      "Apropiarse de dinero en efectivo de la caja chica",
+      "Contratar a un familiar directo"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 54 LGRA: Incurre en desvío de recursos públicos quien autorice, solicite o realice actos para la asignación o transferencia de recursos públicos a fines distintos a los previstos."
+  },
+  {
+    "id": 28,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 74",
+    "pregunta": "¿En cuánto tiempo prescriben las facultades para imponer sanciones por faltas administrativas NO GRAVES y por faltas GRAVES?",
+    "opciones": [
+      "1 año no graves y 3 años graves",
+      "3 años no graves y 7 años graves (y faltas de particulares)",
+      "5 años no graves y 10 años graves",
+      "2 años no graves y 5 años graves"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 74 LGRA: Las faltas no graves prescriben en 3 años y las faltas graves y de particulares en 7 años, contados desde el día siguiente a su comisión o desde que cesaron."
+  },
+  {
+    "id": 29,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 74",
+    "pregunta": "¿En qué plazo de inactividad procesal se decreta la caducidad de la instancia en un procedimiento de responsabilidad administrativa?",
+    "opciones": [
+      "Más de 3 meses sin causa justificada",
+      "Más de 6 meses sin causa justificada, a solicitud del presunto infractor",
+      "Más de 1 año de oficio",
+      "90 días hábiles"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 74 LGRA: La caducidad de la instancia se decreta, a solicitud del presunto infractor, cuando se deja de actuar por más de 6 meses sin causa justificada (en días naturales)."
+  },
+  {
+    "id": 30,
+    "temaId": 3,
+    "temaNombre": "Responsabilidades Administrativas",
+    "ley": "LGRA",
+    "articulo": "Art. 49",
+    "pregunta": "¿Cuál de las siguientes conductas constituye una falta administrativa NO GRAVE conforme al artículo 49 de la LGRA?",
+    "opciones": [
+      "Enriquecimiento oculto",
+      "No presentar en tiempo y forma las declaraciones de situación patrimonial y de intereses",
+      "Tráfico de influencias",
+      "Abuso de funciones para obtener un beneficio económico"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 49, fracción IV, LGRA: Incurrirá en falta administrativa no grave el servidor público que no presente en tiempo y forma las declaraciones de situación patrimonial y de intereses."
+  },
+  {
+    "id": 31,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 1",
+    "pregunta": "¿De qué artículo constitucional es reglamentaria la Ley General de Transparencia y Acceso a la Información Pública (DOF 20/03/2025) y cuál es la autoridad garante federal?",
+    "opciones": [
+      "Art. 8o. constitucional; el INAI",
+      "Art. 6o. constitucional; Transparencia para el Pueblo (órgano desconcentrado de la SABG)",
+      "Art. 16 constitucional; la Auditoría Superior de la Federación",
+      "Art. 20 constitucional; la Comisión Nacional de Derechos Humanos"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 1 LGTAIP (2025): Reglamentaria del artículo 6o. constitucional. Tras la extinción del INAI, la autoridad garante federal es Transparencia para el Pueblo, órgano desconcentrado de la Secretaría Anticorrupción y Buen Gobierno."
+  },
+  {
+    "id": 32,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 8",
+    "pregunta": "¿Cuántos principios rectores establece el artículo 8 de la LGTAIP y qué significa el principio de máxima publicidad?",
+    "opciones": [
+      "8 principios; que se publica todo incluso datos personales sin consentimiento",
+      "13 principios; que toda la información en posesión de sujetos obligados es pública y solo se reserva excepcionalmente por ley",
+      "10 principios; que la información solo se entrega a medios de comunicación",
+      "5 principios; que los documentos se publican únicamente en papel"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 8 LGTAIP: Establece 13 principios (certeza, congruencia, documentación, eficacia, excepcionalidad, exhaustividad, imparcialidad, independencia, legalidad, máxima publicidad, objetividad, profesionalismo y transparencia)."
+  },
+  {
+    "id": 33,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 19",
+    "pregunta": "¿Qué instancia interna de cada dependencia recibe y tramita las solicitudes de acceso a la información y auxilia a los particulares?",
+    "opciones": [
+      "El Órgano Interno de Control",
+      "La Unidad de Transparencia",
+      "La Dirección General de Comunicación Social",
+      "El Archivo de Concentración"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "LGTAIP: Cada sujeto obligado cuenta con una Unidad de Transparencia encargada de recibir y tramitar las solicitudes de acceso y auxiliar a los solicitantes."
+  },
+  {
+    "id": 34,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 56",
+    "pregunta": "Según el artículo 56 de la LGTAIP, ¿qué ocurre cuando un documento contiene partes o secciones clasificadas al cumplir obligaciones de transparencia?",
+    "opciones": [
+      "Se oculta la totalidad del documento de forma permanente",
+      "Se elabora una versión pública testando las partes clasificadas, aplicando la prueba de daño",
+      "Se pide permiso al solicitante para publicar sus datos",
+      "Se destruye el original"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 56 LGTAIP: La información clasificada no se publica, salvo que pueda elaborarse una versión pública aplicando la prueba de daño correspondiente."
+  },
+  {
+    "id": 35,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 102",
+    "pregunta": "De acuerdo con el artículo 102 de la LGTAIP, ¿quiénes son los responsables de clasificar la información en un sujeto obligado?",
+    "opciones": [
+      "El titular de la Unidad de Transparencia de forma general",
+      "Los titulares de las áreas del sujeto obligado, caso por caso y mediante prueba de daño",
+      "El Comité de Participación Ciudadana",
+      "El Oficial Mayor o titular de Administración y Finanzas"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 102 LGTAIP: Clasifican los titulares de las áreas del sujeto obligado; se hace caso por caso con prueba de daño y están prohibidos los acuerdos generales de reserva."
+  },
+  {
+    "id": 36,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 100",
+    "pregunta": "Según el artículo 100 de la LGTAIP, ¿qué plazo tiene el sujeto obligado para cumplir una resolución y cuánto tiempo tiene su superior jerárquico para hacerla cumplir si hay omisión?",
+    "opciones": [
+      "10 días para cumplir y 5 días para el superior jerárquico",
+      "15 días para cumplir y un plazo no mayor a 7 días para el superior jerárquico",
+      "20 días para cumplir y 10 días para el superior jerárquico",
+      "30 días para cumplir y 15 días para el superior jerárquico"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 100 LGTAIP: 15 días para cumplir la resolución e informar a la Autoridad garante; ante incumplimiento, se notifica al superior jerárquico para que cumpla en un plazo no mayor a 7 días."
+  },
+  {
+    "id": 37,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 11",
+    "pregunta": "La información se clasifica como RESERVADA cuando su difusión puede:",
+    "opciones": [
+      "Generar críticas políticas hacia un funcionario",
+      "Comprometer la seguridad nacional, la seguridad pública o la defensa nacional, entre otros supuestos legales",
+      "Contener el nombre y domicilio de un ciudadano",
+      "Ser demasiado extensa para digitalizarse"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "LGTAIP: La información reservada es aquella cuya publicación compromete la seguridad nacional, seguridad pública, defensa nacional o daña negociaciones en curso."
+  },
+  {
+    "id": 38,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 2",
+    "pregunta": "¿Cuántas fracciones de objeto contiene el artículo 2 de la LGTAIP?",
+    "opciones": [
+      "6 fracciones",
+      "8 fracciones",
+      "10 fracciones",
+      "12 fracciones"
+    ],
+    "respuestaCorrecta": 2,
+    "fundamento": "Art. 2 LGTAIP: Tiene 10 fracciones que establecen principios, bases generales, procedimientos de acceso, distribución de competencias y medidas de apremio."
+  },
+  {
+    "id": 39,
+    "temaId": 5,
+    "temaNombre": "Presupuesto y Fiscalización",
+    "ley": "LFPRH",
+    "articulo": "Art. 1",
+    "pregunta": "¿Qué artículos constitucionales reglamenta la LFPRH y cuántos criterios rigen la administración de los recursos públicos federales?",
+    "opciones": [
+      "Arts. 25 y 26; 5 criterios",
+      "Arts. 74 fr. IV, 75, 126, 127 y 134; 11 criterios (incluyendo equidad de género)",
+      "Arts. 108 y 109; 8 criterios",
+      "Arts. 1o. y 6o.; 13 criterios"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 1 LFPRH: Reglamenta los arts. 74 fr. IV, 75, 126, 127 y 134 CPEUM bajo 11 criterios: legalidad, honestidad, eficiencia, eficacia, economía, racionalidad, austeridad, transparencia, control, rendición de cuentas y equidad de género."
+  },
+  {
+    "id": 40,
+    "temaId": 5,
+    "temaNombre": "Presupuesto y Fiscalización",
+    "ley": "LFPRH",
+    "articulo": "Art. 2",
+    "pregunta": "En términos del artículo 2 de la LFPRH, ¿cuál es la diferencia entre ahorro presupuestario y subejercicio?",
+    "opciones": [
+      "Son sinónimos exactos",
+      "El ahorro son remanentes una vez cumplidas las metas; el subejercicio son disponibilidades sin cumplir las metas o sin compromiso formal",
+      "El ahorro lo ejerce la ASF y el subejercicio la SHCP",
+      "El subejercicio ocurre cuando se gasta más de lo autorizado"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 2 LFPRH: Ahorro presupuestario son remanentes del presupuesto modificado una vez cumplidas las metas; subejercicio son disponibilidades presupuestarias sin cumplir las metas o sin compromiso formal de ejecución."
+  },
+  {
+    "id": 41,
+    "temaId": 5,
+    "temaNombre": "Presupuesto y Fiscalización",
+    "ley": "LFPRH",
+    "articulo": "Art. 4",
+    "pregunta": "Según el artículo 4 de la LFPRH, ¿qué tipos de erogaciones comprende el gasto público federal?",
+    "opciones": [
+      "Únicamente sueldos, salarios y obra pública",
+      "Gasto corriente (incluidos pagos de pasivo de deuda), inversión física, inversión financiera y responsabilidad patrimonial",
+      "Gasto programable y gasto municipal",
+      "Transferencias directas y subsidios"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 4 LFPRH: Comprende gasto corriente, inversión física, inversión financiera y responsabilidad patrimonial."
+  },
+  {
+    "id": 42,
+    "temaId": 5,
+    "temaNombre": "Presupuesto y Fiscalización",
+    "ley": "LFPRH",
+    "articulo": "Art. 9",
+    "pregunta": "¿Quién es la fideicomitente única de la administración pública centralizada y qué requisitos exige el artículo 9 para otorgar recursos a fideicomisos?",
+    "opciones": [
+      "La Secretaría de Gobernación; basta oficio del director de área",
+      "La SHCP; autorización indelegable del titular, previo informe/autorización de SHCP y partidas específicas",
+      "El Banco de México; decreto presidencial",
+      "La Tesorería de la Federación; aprobación del Senado"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 9 LFPRH: La fideicomitente única es la SHCP y se requiere: I) autorización indelegable del titular, II) previo informe y autorización de SHCP, y III) partidas específicas del Clasificador por objeto del gasto."
+  },
+  {
+    "id": 43,
+    "temaId": 5,
+    "temaNombre": "Presupuesto y Fiscalización",
+    "ley": "LFRCF",
+    "articulo": "Art. 9",
+    "pregunta": "De acuerdo con el artículo 9 de la Ley de Fiscalización y Rendición de Cuentas de la Federación, cuando la ley no prevea un plazo, ¿qué plazo puede fijar la ASF?",
+    "opciones": [
+      "De 3 a 5 días naturales",
+      "De 10 a 15 días hábiles, contados desde el día siguiente a que surta efectos la notificación",
+      "De 20 a 30 días hábiles",
+      "De 45 días naturales"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 9 LFRCF: Cuando la ley no prevé plazo, la ASF puede fijarlo entre 10 y 15 días hábiles, contados desde el día siguiente a que surta efectos la notificación."
+  },
+  {
+    "id": 44,
+    "temaId": 5,
+    "temaNombre": "Presupuesto y Fiscalización",
+    "ley": "LFRCF",
+    "articulo": "Art. 11",
+    "pregunta": "¿Qué conductas sanciona el artículo 11 de la LFRCF durante el proceso de fiscalización superior?",
+    "opciones": [
+      "El retraso en la publicación del Plan Nacional de Desarrollo",
+      "La negativa a entregar información a la ASF, los actos de simulación para entorpecer la fiscalización y aportar información falsa",
+      "La falta de asistencia a sesiones del Comité Coordinador",
+      "La omisión de la declaración patrimonial inicial"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 11 LFRCF: Sanciona la negativa a entregar información y los actos de simulación conforme a la LGRA y leyes penales; aportar información falsa se sanciona conforme al Código Penal Federal."
+  },
+  {
+    "id": 45,
+    "temaId": 5,
+    "temaNombre": "Presupuesto y Fiscalización",
+    "ley": "LFRCF",
+    "articulo": "Art. 15",
+    "pregunta": "Según el artículo 15 de la LFRCF, ¿en qué pueden derivar las observaciones que formule la Auditoría Superior de la Federación?",
+    "opciones": [
+      "Únicamente en recomendaciones no vinculantes",
+      "En acciones y previsiones (solicitudes de aclaración, pliegos de observaciones, IPRA, denuncias penales/juicio político) y recomendaciones",
+      "En la destitución inmediata del Secretario de Hacienda",
+      "En la cancelación automática del presupuesto del año siguiente"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 15 LFRCF: Derivan en acciones y previsiones (solicitudes de aclaración, pliegos de observaciones, informes de presunta responsabilidad administrativa, promociones fiscales/administrativas, denuncias penales y de juicio político) y en recomendaciones."
+  },
+  {
+    "id": 46,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LFAR",
+    "articulo": "Art. 1",
+    "pregunta": "¿En qué artículo constitucional se basa la Ley Federal de Austeridad Republicana y cuáles son los 5 principios con los que deben administrarse los recursos?",
+    "opciones": [
+      "Art. 127 constitucional; legalidad, imparcialidad, honradez, lealtad y disciplina",
+      "Art. 134 constitucional; eficacia, eficiencia, economía, transparencia y honradez",
+      "Art. 74 constitucional; racionalidad, control, equidad, austeridad y certeza",
+      "Art. 90 constitucional; objetividad, profesionalismo, eficacia, control y reserva"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 1 LFAR: Se basa en el artículo 134 constitucional y rige bajo 5 principios: eficacia, eficiencia, economía, transparencia y honradez."
+  },
+  {
+    "id": 47,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LFAR",
+    "articulo": "Art. 7",
+    "pregunta": "¿Cómo se denomina el informe que los entes públicos entregan al final de cada año fiscal con los ahorros obtenidos y a quiénes se entrega?",
+    "opciones": [
+      "Informe de Cuenta Pública; a la Secretaría de Hacienda y al Senado",
+      "Informe de Austeridad Republicana; al Comité de Evaluación y a la Cámara de Diputados",
+      "Reporte de Subjercicios; a la Auditoría Superior de la Federación",
+      "Balance de Gestión; a la Oficina de la Presidencia"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 7 LFAR: El Informe de Austeridad Republicana contiene los ahorros obtenidos y se entrega al Comité de Evaluación y a la Cámara de Diputados al final de cada año fiscal."
+  },
+  {
+    "id": 48,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LFAR",
+    "articulo": "Art. 12",
+    "pregunta": "De acuerdo con el artículo 12 de la Ley Federal de Austeridad Republicana, ¿a quiénes únicamente se les puede asignar secretario particular y a quiénes chofer?",
+    "opciones": [
+      "Secretario particular a directores de área; chofer a subdirectores",
+      "Secretario particular solo a titulares de dependencia o entidad; chofer solo a subsecretarios y superiores, y titulares de entidades de control directo",
+      "A todos los mandos medios y superiores del Servicio Profesional de Carrera",
+      "Únicamente al Presidente de la República y Secretarios de Estado"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 12 LFAR: Secretario particular solo a titulares de dependencia o entidad; chofer solo a subsecretarios y superiores, y titulares de entidades de control directo. Además prohíbe plazas de Dirección General Adjunta sin facultades expresas."
+  },
+  {
+    "id": 49,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LFAR",
+    "articulo": "Art. 17",
+    "pregunta": "¿En qué 5 materias está prohibido constituir fideicomisos o mandatos (salvo previsión en ley, decreto o tratado), y qué ocurre con el secreto fiduciario?",
+    "opciones": [
+      "Turismo, energía, transporte, minería y agricultura; aplica secreto bancario",
+      "Salud, educación, procuración de justicia, seguridad social y seguridad pública; los recursos públicos no tienen secreto ni reserva fiduciaria para fiscalización",
+      "Cultura, deporte, ciencia, vivienda y medio ambiente; solo los audita la SHCP",
+      "Obra pública, adquisiciones, deuda, pensiones y aduanas; el secreto dura 5 años"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 17 LFAR: Prohibidos en salud, educación, procuración de justicia, seguridad social y seguridad pública. Los recursos aportados son públicos y no tienen secreto ni reserva fiduciaria para efectos de fiscalización."
+  },
+  {
+    "id": 50,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LFAR",
+    "articulo": "Art. 28",
+    "pregunta": "En materia de austeridad republicana y conforme al artículo 127 constitucional, ¿qué límite tienen las remuneraciones de los servidores públicos?",
+    "opciones": [
+      "No pueden superar el equivalente a 20 salarios mínimos",
+      "Ningún servidor público podrá recibir una remuneración mayor a la establecida para el Presidente de la República",
+      "Cada dependencia fija su propio tabulador sin tope máximo",
+      "No pueden ser mayores a la remuneración de un Ministro de la Suprema Corte"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "LFAR y Art. 127 CPEUM: Ningún servidor público podrá recibir remuneración mayor a la establecida para el Presidente de la República."
+  },
+  {
+    "id": 51,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LGSNA",
+    "articulo": "Art. 2",
+    "pregunta": "¿Cuál es el objeto principal de la Ley General del Sistema Nacional Anticorrupción?",
+    "opciones": [
+      "Recaudar las multas impuestas a servidores públicos sancionados",
+      "Establecer principios, bases generales, políticas públicas y procedimientos para la coordinación entre autoridades en prevención, detección y sanción de faltas administrativas y hechos de corrupción",
+      "Sustituir las facultades de los Órganos Internos de Control",
+      "Regular las licitaciones públicas de obra e infraestructura"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 2 LGSNA: Establece las bases de coordinación entre autoridades de todos los órdenes de gobierno para prevenir, detectar y sancionar faltas administrativas y hechos de corrupción, así como fiscalizar recursos públicos."
+  },
+  {
+    "id": 52,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LGSNA",
+    "articulo": "Art. 8",
+    "pregunta": "¿Qué instancia del Sistema Nacional Anticorrupción es la responsable de establecer los mecanismos de coordinación entre sus integrantes?",
+    "opciones": [
+      "La Secretaría Ejecutiva",
+      "El Comité Coordinador",
+      "El Comité de Participación Ciudadana por sí solo",
+      "El Tribunal Federal de Justicia Administrativa"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 8 LGSNA: El Comité Coordinador es la instancia responsable de establecer mecanismos de coordinación entre los integrantes del Sistema y de diseñar y promover políticas integrales."
+  },
+  {
+    "id": 53,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LGSNA",
+    "articulo": "Art. 16",
+    "pregunta": "¿Cuántos ciudadanos integran el Comité de Participación Ciudadana del SNA y cuánto dura su encargo?",
+    "opciones": [
+      "3 ciudadanos por 3 años con posibilidad de reelección",
+      "5 ciudadanos de probidad y prestigio por 5 años, sin reelección y con renovación escalonada",
+      "7 ciudadanos por 6 años designados por el Ejecutivo",
+      "9 ciudadanos por 4 años honoríficos"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 16 LGSNA: Lo integran 5 ciudadanos de probidad y prestigio; duran 5 años, sin reelección y con renovación escalonada, sin poder ocupar cargo público durante su gestión."
+  },
+  {
+    "id": 54,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LGSNA",
+    "articulo": "Art. 13",
+    "pregunta": "¿Con qué periodicidad sesiona de manera ordinaria el Comité Coordinador del Sistema Nacional Anticorrupción?",
+    "opciones": [
+      "Cada mes",
+      "Cada tres meses (trimestralmente), con quórum de la mayoría de sus integrantes",
+      "Cada seis meses",
+      "Una vez al año"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 13 LGSNA: El Comité Coordinador sesiona en ordinario cada tres meses, con quórum de la mayoría de sus integrantes."
+  },
+  {
+    "id": 55,
+    "temaId": 6,
+    "temaNombre": "Austeridad Republicana y SNA",
+    "ley": "LGSNA",
+    "articulo": "Art. 24",
+    "pregunta": "¿Cuál es la función de la Plataforma Digital Nacional del Sistema Nacional Anticorrupción?",
+    "opciones": [
+      "Publicar las vacantes del Servicio Profesional de Carrera",
+      "Concentrar, interconectar y compartir la información de los sistemas electrónicos de declaraciones, sancionados y contrataciones de los integrantes del SNA",
+      "Tramitar juicios de amparo en línea",
+      "Recibir denuncias anónimas únicamente de delitos electorales"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "LGSNA: La Plataforma Digital Nacional interconecta los sistemas de evolución patrimonial, servidores sancionados, contrataciones públicas y denuncias."
+  },
+  {
+    "id": 56,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "LSPC",
+    "articulo": "Art. 2",
+    "pregunta": "¿Cómo se realiza el ingreso al Sistema del Servicio Profesional de Carrera en la APF?",
+    "opciones": [
+      "Por designación directa del Secretario del ramo",
+      "Mediante concurso público y abierto, en igualdad de oportunidades y con base en el mérito",
+      "Por antigüedad acumulada como prestador de servicios profesionales",
+      "Por propuesta del sindicato de la dependencia"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 2 y 21 LSPC: El ingreso al Sistema se realiza mediante concurso público y abierto, garantizando la igualdad de oportunidades con base en el mérito."
+  },
+  {
+    "id": 57,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "LSPC",
+    "articulo": "Art. 5",
+    "pregunta": "¿Cuáles son los 5 rangos del Sistema de Servicio Profesional de Carrera en orden jerárquico descendente?",
+    "opciones": [
+      "Secretario, Subsecretario, Oficial Mayor, Director General y Enlace",
+      "Director General, Director de Área, Subdirector de Área, Jefe de Departamento y Enlace",
+      "Coordinador General, Director, Subdirector, Analista y Operativo",
+      "Titular de Unidad, Director General Adjunto, Jefe de Oficina, Técnico y Enlace"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 5 LSPC: De mayor a menor: 1) Director General, 2) Director de Área, 3) Subdirector de Área, 4) Jefe de Departamento y 5) Enlace (incluyendo adjuntos y homólogos)."
+  },
+  {
+    "id": 58,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "LSPC",
+    "articulo": "Art. 4",
+    "pregunta": "¿Qué diferencia existe entre un servidor público de carrera titular y uno eventual de primer ingreso?",
+    "opciones": [
+      "El eventual gana más que el titular",
+      "El titular ingresó por concurso y tiene estabilidad/permanencia; el eventual de primer ingreso está en su primer año de desempeño y aún no adquiere estabilidad ni permanencia",
+      "El titular trabaja por honorarios y el eventual tiene base sindical",
+      "No existe diferencia alguna en sus derechos"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 4 LSPC y Art. 5 Reglamento: El eventual de primer ingreso (primer año de desempeño) no goza aún de estabilidad y permanencia (art. 10 fr. I), ni de segunda evaluación previa capacitación (fr. VII), ni de participar en Comités de selección (fr. VIII)."
+  },
+  {
+    "id": 59,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "LSPC",
+    "articulo": "Art. 13",
+    "pregunta": "¿Cuántos subsistemas integran el Sistema del Servicio Profesional de Carrera según el artículo 13 de la Ley?",
+    "opciones": [
+      "5 subsistemas",
+      "7 subsistemas (Planeación, Ingreso, Desarrollo Profesional, Capacitación, Evaluación del Desempeño, Separación y Control)",
+      "9 subsistemas",
+      "10 subsistemas"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 13 LSPC: Son 7 subsistemas: Planeación de Recursos Humanos, Ingreso, Desarrollo Profesional, Capacitación y Certificación de Capacidades, Evaluación del Desempeño, Separación, y Control y Evaluación."
+  },
+  {
+    "id": 60,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "LSPC",
+    "articulo": "Art. 10",
+    "pregunta": "¿Cuál de los siguientes es un derecho exclusivo de los servidores públicos de carrera titulares conforme al artículo 10 de la LSPC?",
+    "opciones": [
+      "Recibir un bono anual equivalente a 6 meses de sueldo",
+      "Tener estabilidad y permanencia en el servicio en los términos y condiciones que prevé la Ley",
+      "Elegir libremente su horario de entrada y salida",
+      "Ser promovido automáticamente cada 2 años sin concurso"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 10, fracción I, LSPC: Tener estabilidad y permanencia en el servicio en los términos y bajo las condiciones que prevé la Ley."
+  },
+  {
+    "id": 61,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "LSPC",
+    "articulo": "Art. 11",
+    "pregunta": "¿Cuál de las siguientes constituye una obligación de los servidores públicos de carrera según el artículo 11 de la LSPC?",
+    "opciones": [
+      "Afiliarse a un partido político",
+      "Aportar los conocimientos y experiencias necesarios para el cumplimiento de los objetivos de la dependencia y participar en las evaluaciones",
+      "Permanecer en el mismo puesto al menos 10 años",
+      "Pagar sus propios cursos de certificación"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 11 LSPC: Entre sus obligaciones están ejercer sus funciones con estricto apego a los principios del Sistema, desempeñar sus labores con cuidado y esmero, y participar en los programas de capacitación y evaluaciones."
+  },
+  {
+    "id": 62,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "Reglamento LSPC",
+    "articulo": "Art. 15",
+    "pregunta": "¿En qué plazo debe el Comité Técnico de Profesionalización determinar el momento en que debe iniciarse el procedimiento para cubrir una plaza vacante o de nueva creación?",
+    "opciones": [
+      "Dentro de los 15 días hábiles siguientes",
+      "Dentro de los 45 días naturales siguientes a que quede vacante o se cree el puesto",
+      "Dentro de los 90 días naturales siguientes",
+      "Dentro de los 6 meses siguientes"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 15 Reglamento LSPC: El Comité Técnico de Profesionalización debe determinar dentro de 45 días naturales de que un puesto quede vacante o se cree uno nuevo, el momento para iniciar el procedimiento."
+  },
+  {
+    "id": 63,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "Reglamento LSPC",
+    "articulo": "Art. 17",
+    "pregunta": "¿Quién preside el Comité Técnico de Selección y quién funge como su secretario técnico?",
+    "opciones": [
+      "Preside el titular del OIC y es secretario técnico el Oficial Mayor",
+      "Preside el superior jerárquico inmediato del puesto vacante y funge como secretario técnico el titular de la Dirección General de Recursos Humanos",
+      "Preside el Secretario del ramo y es secretario técnico un ciudadano del CPC",
+      "Preside el representante de la SABG y es secretario técnico el jefe de departamento"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 17 Reglamento LSPC: Lo preside el superior jerárquico inmediato del puesto vacante; los otros dos integrantes son un representante designado por el titular del OIC y el titular de la DGRH (secretario técnico)."
+  },
+  {
+    "id": 64,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "Reglamento LSPC",
+    "articulo": "Art. 18",
+    "pregunta": "¿Cuál es el plazo máximo que tiene el Comité Técnico de Selección para resolver el procedimiento de selección de una vacante?",
+    "opciones": [
+      "30 días naturales posteriores al examen técnico",
+      "90 días naturales posteriores a la publicación de la convocatoria en el Diario Oficial de la Federación",
+      "45 días hábiles posteriores a la entrevista",
+      "60 días naturales posteriores al cierre de registro"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 18 Reglamento LSPC: El Comité Técnico de Selección debe resolver el procedimiento de selección dentro de los 90 días naturales posteriores a la publicación de la convocatoria en el DOF."
+  },
+  {
+    "id": 65,
+    "temaId": 7,
+    "temaNombre": "Servicio Profesional de Carrera",
+    "ley": "Reglamento LSPC",
+    "articulo": "Art. 21",
+    "pregunta": "¿Para qué sirve la evaluación del desempeño en el Servicio Profesional de Carrera?",
+    "opciones": [
+      "Únicamente para calcular el aguinaldo",
+      "Para medir el cumplimiento de metas y el desempeño del servidor público, sirviendo de base para su desarrollo y permanencia en el Sistema",
+      "Para asignar vacaciones adicionales",
+      "Para determinar qué plazas se eliminan por austeridad"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "LSPC y Art. 21 Reglamento: La evaluación del desempeño mide el cumplimiento de las metas individuales y colectivas y sustenta la permanencia y desarrollo profesional."
+  },
+  {
+    "id": 66,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LGPDPPSO",
+    "articulo": "Art. 3",
+    "pregunta": "De acuerdo con la Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados, ¿qué se entiende por datos personales?",
+    "opciones": [
+      "Únicamente el nombre completo, RFC y CURP",
+      "Cualquier información concerniente a una persona física identificada o identificable",
+      "Los datos fiscales y mercantiles de las personas morales",
+      "Exclusivamente los expedientes clínicos y biométricos"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 3 LGPDPPSO: Datos personales son cualquier información concerniente a una persona física identificada o identificable (se considera identificable cuando su identidad pueda determinarse directa o indirectamente)."
+  },
+  {
+    "id": 67,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LGPDPPSO",
+    "articulo": "Art. 3",
+    "pregunta": "¿Cuál de los siguientes grupos corresponde a DATOS PERSONALES SENSIBLES?",
+    "opciones": [
+      "Domicilio laboral, correo institucional y teléfono de oficina",
+      "Origen racial o étnico, estado de salud presente o futuro, información genética, creencias religiosas y preferencias sexuales",
+      "Grado máximo de estudios y cédula profesional",
+      "Antigüedad en el servicio público y puesto actual"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 3 LGPDPPSO: Datos sensibles son aquellos que se refieren a la esfera más íntima de su titular, cuya utilización indebida pueda dar origen a discriminación o conlleve un riesgo grave."
+  },
+  {
+    "id": 68,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LGPDPPSO",
+    "articulo": "Arts. 44-45",
+    "pregunta": "¿Qué significan las siglas de los derechos ARCO que puede ejercer todo titular sobre sus datos personales?",
+    "opciones": [
+      "Archivo, Registro, Consulta y Orden",
+      "Acceso, Rectificación, Cancelación y Oposición",
+      "Autorización, Revisión, Control y Observación",
+      "Atención, Respuesta, Clasificación y Omisión"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "LGPDPPSO: Los derechos ARCO son Acceso, Rectificación, Cancelación y Oposición al tratamiento de los datos personales."
+  },
+  {
+    "id": 69,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LGPDPPSO",
+    "articulo": "Art. 20",
+    "pregunta": "¿Qué características debe reunir el consentimiento del titular para el tratamiento de sus datos personales?",
+    "opciones": [
+      "Tácito, general e irrevocable",
+      "Libre, específico e informado",
+      "Verbal y sin necesidad de aviso previo",
+      "Otorgado por un superior jerárquico"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 20 LGPDPPSO: El consentimiento debe otorgarse de manera libre, específica e informada (y será expreso y por escrito cuando se trate de datos sensibles)."
+  },
+  {
+    "id": 70,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LGPDPPSO",
+    "articulo": "Art. 27",
+    "pregunta": "¿Cuáles son las dos modalidades en las que el responsable debe poner a disposición del titular el Aviso de Privacidad según el artículo 27 de la LGPDPPSO?",
+    "opciones": [
+      "Público y Reservado",
+      "Simplificado e Integral",
+      "Verbal y Electrónico",
+      "Ordinario y Extraordinario"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 27 LGPDPPSO: El aviso de privacidad se pondrá a disposición del titular en dos modalidades: simplificado e integral."
+  },
+  {
+    "id": 71,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LGPDPPSO",
+    "articulo": "Art. 51",
+    "pregunta": "¿En qué plazo máximo debe el responsable notificar al titular la respuesta a una solicitud para el ejercicio de derechos ARCO según el artículo 51 de la LGPDPPSO?",
+    "opciones": [
+      "10 días hábiles",
+      "20 días contados a partir del día siguiente a la recepción de la solicitud (ampliable por 10 días más)",
+      "30 días naturales improrrogables",
+      "5 días hábiles"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 51 LGPDPPSO: El plazo de respuesta no deberá exceder de 20 días contados a partir del día siguiente a la recepción, pudiendo ampliarse por una sola vez hasta por 10 días cuando así lo justifiquen las circunstancias."
+  },
+  {
+    "id": 72,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LGPDPPSO",
+    "articulo": "Art. 16",
+    "pregunta": "¿Qué deberes fundamentales tiene todo responsable respecto a los datos personales en su posesión conforme a la LGPDPPSO?",
+    "opciones": [
+      "Publicarlos en su portal de transparencia",
+      "Establecer y mantener medidas de seguridad administrativas, físicas y técnicas, así como guardar confidencialidad",
+      "Venderlos a instituciones estadísticas",
+      "Conservarlos indefinidamente sin cancelarlos"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "LGPDPPSO: El responsable debe garantizar los deberes de seguridad (medidas administrativas, físicas y técnicas) y de confidencialidad."
+  },
+  {
+    "id": 73,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LFPDPPP",
+    "articulo": "Art. 15",
+    "pregunta": "Según el artículo 15 de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, ¿qué es el Aviso de Privacidad?",
+    "opciones": [
+      "Un contrato de compraventa mercantil",
+      "El documento físico, electrónico o en cualquier otro formato generado por el responsable que informa al titular la información que se recaba y con qué fines",
+      "La autorización de la Secretaría de Economía para operar",
+      "El registro público de bases de datos privadas"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 15 LFPDPPP: El responsable tiene la obligación de informar a los titulares la información que se recaba de ellos y con qué fines, a través del aviso de privacidad."
+  },
+  {
+    "id": 74,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LFPDPPP",
+    "articulo": "Art. 2",
+    "pregunta": "¿Quiénes son los sujetos regulados por la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)?",
+    "opciones": [
+      "Las Secretarías de Estado y órganos autónomos",
+      "Los particulares, sean personas físicas o morales de carácter privado, que lleven a cabo el tratamiento de datos personales",
+      "Únicamente los bancos y aseguradoras",
+      "Los sindicatos y partidos políticos"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 2 LFPDPPP: Son sujetos regulados los particulares (personas físicas o morales de carácter privado) que traten datos personales, con excepción de sociedades de información crediticia y uso exclusivamente personal."
+  },
+  {
+    "id": 75,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LGPDPPSO",
+    "articulo": "Art. 6",
+    "pregunta": "De acuerdo con el artículo 6 de la LGPDPPSO, ¿cuándo procede limitar el derecho a la protección de datos personales?",
+    "opciones": [
+      "Por decisión discrecional del titular de la Unidad de Transparencia",
+      "Por razones de seguridad nacional, disposiciones de orden público, seguridad y salud públicas o para proteger derechos de terceros",
+      "Siempre que el titular tenga adeudos fiscales",
+      "Nunca puede limitarse bajo ninguna circunstancia"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 6 LGPDPPSO: El Estado garantizará la privacidad de los individuos; la protección de datos solo podrá limitarse por seguridad nacional, orden público, seguridad y salud públicas o derechos de terceros."
+  },
+  {
+    "id": 76,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Principios",
+    "pregunta": "Según el Código de Ética e Integridad para un Buen Gobierno en la APF (reforma 18/11/2025), ¿cuál de los siguientes es un principio rector del servicio público?",
+    "opciones": [
+      "Discrecionalidad",
+      "Honradez",
+      "Favoritismo",
+      "Opacidad"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Establece principios constitucionales y legales como legalidad, honradez, lealtad, imparcialidad, eficiencia, economía, disciplina, profesionalismo, objetividad, transparencia, rendición de cuentas, competencia por mérito, eficacia, integridad y equidad."
+  },
+  {
+    "id": 77,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Conflicto de Interés",
+    "pregunta": "¿Cuándo se configura un conflicto de interés en el servicio público?",
+    "opciones": [
+      "Cuando dos compañeros de oficina tienen opiniones distintas sobre un proyecto",
+      "Cuando el interés personal, familiar o de negocios de un servidor público puede afectar el desempeño imparcial y objetivo de su empleo, cargo o comisión",
+      "Cuando una dependencia cambia de titular",
+      "Cuando existen dos normas aplicables a un mismo caso"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF y LGRA: Existe conflicto de interés cuando la posible afectación del desempeño imparcial y objetivo de las funciones ocurre por intereses personales, familiares o de negocios."
+  },
+  {
+    "id": 78,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Reglas de Integridad",
+    "pregunta": "Ante un regalo, obsequio o beneficio que le ofrezcan con motivo de su cargo, ¿qué conducta exige el Código de Ética al servidor público?",
+    "opciones": [
+      "Aceptarlo únicamente si su valor es menor a una UMA",
+      "No solicitarlo ni aceptarlo cuando pueda comprometer su imparcialidad o influir en el desempeño de sus funciones",
+      "Aceptarlo y repartirlo equitativamente entre el personal del área",
+      "Aceptarlo solo si proviene de una persona física y no de una empresa"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Se prohíbe solicitar, aceptar o recibir regalos, obsequios, compensaciones o beneficios que comprometan la imparcialidad o influyan en sus decisiones."
+  },
+  {
+    "id": 79,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Valores",
+    "pregunta": "¿Qué implica el valor de INTEGRIDAD en el servicio público conforme al Código de Ética?",
+    "opciones": [
+      "Cumplir únicamente con el horario de entrada y salida",
+      "Actuar de manera congruente con los principios que se deben observar en el desempeño del cargo, anteponiendo el interés público al personal",
+      "Obedecer cualquier orden verbal aunque sea contraria a la ley",
+      "Evitar dejar constancia escrita de las decisiones tomadas"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Integridad significa actuar siempre de manera congruente con los principios éticos, con rectitud y probidad, anteponiendo el interés público."
+  },
+  {
+    "id": 80,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Principios",
+    "pregunta": "El principio de RENDICIÓN DE CUENTAS en el servicio público exige que las personas servidoras públicas:",
+    "opciones": [
+      "Informen únicamente sus logros y reserven las fallas administrativas",
+      "Asuman plenamente ante la sociedad y las autoridades la responsabilidad que deriva del ejercicio de su empleo, cargo o comisión, informando y justificando sus decisiones",
+      "Entreguen reportes exclusivamente en privado a su superior jerárquico",
+      "Eviten responder solicitudes de acceso a la información"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Rendición de cuentas implica asumir plenamente ante la sociedad y autoridades la responsabilidad de sus actos, informando, explicando y justificando sus decisiones y el uso de recursos públicos."
+  },
+  {
+    "id": 81,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Principios",
+    "pregunta": "¿Qué establece el principio de IMPARCIALIDAD en el Código de Ética de la APF?",
+    "opciones": [
+      "Dar trato preferente a familiares y conocidos en trámites públicos",
+      "Dar a la ciudadanía y a la población en general el mismo trato, sin conceder privilegios o preferencias a organización o persona alguna",
+      "Resolver los trámites según el orden de importancia económica del solicitante",
+      "Suspender los servicios públicos durante procesos electorales"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Imparcialidad significa dar a la ciudadanía el mismo trato, sin conceder privilegios o preferencias, ni permitir que influencias o prejuicios afecten su compromiso."
+  },
+  {
+    "id": 82,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Principios",
+    "pregunta": "¿En qué consiste el principio de COMPETENCIA POR MÉRITO según el Código de Ética?",
+    "opciones": [
+      "En asignar plazas por recomendación política",
+      "En seleccionar a las personas servidoras públicas considerando su habilidad profesional, capacidad y experiencia, garantizando igualdad de oportunidad",
+      "En premiar únicamente la antigüedad sin evaluar resultados",
+      "En contratar exclusivamente a egresados de instituciones privadas"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Competencia por mérito implica que las personas servidoras públicas deberán ser seleccionadas para sus puestos de acuerdo con su habilidad profesional, capacidad y experiencia."
+  },
+  {
+    "id": 83,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Valores",
+    "pregunta": "¿Qué demanda el valor del INTERÉS PÚBLICO en la actuación diaria de quien trabaja en la APF?",
+    "opciones": [
+      "Buscar el beneficio de grupos empresariales específicos",
+      "Actuar buscando en todo momento la máxima atención de las necesidades y demandas de la sociedad por encima de intereses y beneficios particulares",
+      "Priorizar la imagen personal del titular de la dependencia",
+      "Reducir la atención ciudadana para ahorrar papelería"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Interés público obliga a actuar buscando la máxima atención de las necesidades sociales por encima de intereses particulares, personales o ajenos al bienestar de la colectividad."
+  },
+  {
+    "id": 84,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Valores",
+    "pregunta": "¿Qué exige el valor de RESPETO A LOS DERECHOS HUMANOS dentro del Código de Ética de la APF?",
+    "opciones": [
+      "Aplicar la ley únicamente cuando el ciudadano lo solicite por escrito",
+      "Respetar los derechos humanos y en el ámbito de sus competencias garantizarlos, promoverlos y protegerlos conforme a los principios de universalidad, interdependencia, indivisibilidad y progresividad",
+      "Limitar la atención a personas mayores de edad",
+      "Consultar a la CNDH antes de emitir cualquier oficio"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Obliga a respetar, garantizar, promover y proteger los derechos humanos de conformidad con los principios de universalidad, interdependencia, indivisibilidad y progresividad."
+  },
+  {
+    "id": 85,
+    "temaId": 9,
+    "temaNombre": "Ética e Integridad Pública",
+    "ley": "Código de Ética APF",
+    "articulo": "Mecanismos",
+    "pregunta": "¿Qué instancias internas en las dependencias y entidades coadyuvan en la promoción, difusión, capacitación y vigilancia del cumplimiento del Código de Ética?",
+    "opciones": [
+      "Los sindicatos de trabajadores",
+      "Los Comités de Ética (y de Prevención de Conflictos de Interés), bajo los lineamientos de la Secretaría Anticorrupción y Buen Gobierno",
+      "Las direcciones de recursos materiales",
+      "Las oficinas de comunicación social"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Código de Ética APF: Los Comités de Ética de cada dependencia y entidad promueven, difunden y vigilan el cumplimiento del Código conforme a las disposiciones de la Secretaría Anticorrupción y Buen Gobierno."
+  },
+  {
+    "id": 86,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 108",
+    "pregunta": "De acuerdo con el artículo 108 constitucional, ¿quiénes se reputan como servidores públicos para efectos de las responsabilidades administrativas?",
+    "opciones": [
+      "Únicamente los Secretarios de Estado y Subsecretarios",
+      "Los representantes de elección popular, miembros del Poder Judicial, funcionarios y empleados, y en general toda persona que desempeñe un empleo, cargo o comisión de cualquier naturaleza en el Congreso o en la APF",
+      "Solo quienes tienen plaza de base sindicalizada",
+      "Exclusivamente los titulares de órganos autónomos"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 108 CPEUM: Se reputan como servidores públicos a los representantes de elección popular, miembros del Poder Judicial, funcionarios y empleados y toda persona que desempeñe un empleo, cargo o comisión en la APF o entes autónomos."
+  },
+  {
+    "id": 87,
+    "temaId": 1,
+    "temaNombre": "Bases Constitucionales y APF",
+    "ley": "CPEUM",
+    "articulo": "Art. 113",
+    "pregunta": "¿Cuál es la instancia encargada de la coordinación entre autoridades de todos los órdenes de gobierno competentes en la prevención, detección y sanción de responsabilidades administrativas y hechos de corrupción según el art. 113 constitucional?",
+    "opciones": [
+      "El Consejo de la Judicatura Federal",
+      "El Sistema Nacional Anticorrupción",
+      "La Fiscalía General de la República por sí sola",
+      "El Instituto Nacional Electoral"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 113 CPEUM: Establece el Sistema Nacional Anticorrupción como la instancia de coordinación entre las autoridades de todos los órdenes de gobierno."
+  },
+  {
+    "id": 88,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 59",
+    "pregunta": "¿Qué deben hacer los sujetos obligados respecto a las obligaciones de transparencia comunes y específicas establecidas en la LGTAIP?",
+    "opciones": [
+      "Entregarlas únicamente cuando las solicite la Auditoría Superior",
+      "Ponerlas a disposición de los particulares y mantenerlas actualizadas en los respectivos medios electrónicos y en la Plataforma Nacional",
+      "Publicarlas cada 3 años en el Diario Oficial",
+      "Cobrar una cuota de recuperación por su consulta en línea"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 56 y 59 LGTAIP: Los sujetos obligados deben poner a disposición del público y mantener actualizada en medios electrónicos la información de sus obligaciones de transparencia."
+  },
+  {
+    "id": 89,
+    "temaId": 4,
+    "temaNombre": "Transparencia y Acceso",
+    "ley": "LGTAIP (2025)",
+    "articulo": "Art. 11",
+    "pregunta": "De acuerdo con el artículo 11 de la LGTAIP, ¿qué carácter tiene toda la información generada, obtenida, adquirida, transformada o en posesión de los sujetos obligados?",
+    "opciones": [
+      "Reservada por defecto durante 5 años",
+      "Pública y accesible a cualquier persona en los términos y condiciones que establezca la Ley",
+      "Confidencial hasta que concluya el sexenio",
+      "De uso exclusivo para servidores públicos"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 11 LGTAIP: Toda la información en posesión de los sujetos obligados es pública y accesible a cualquier persona, salvo aquella clasificada temporalmente como reservada o confidencial por excepción legal."
+  },
+  {
+    "id": 90,
+    "temaId": 8,
+    "temaNombre": "Protección de Datos Personales",
+    "ley": "LFPDPPP",
+    "articulo": "Art. 21",
+    "pregunta": "¿Qué deber tienen el responsable y los terceros que intervengan en cualquier fase del tratamiento de datos personales conforme al artículo 21 de la LFPDPPP?",
+    "opciones": [
+      "Transferir los datos a cualquier empresa filial sin avisar",
+      "Guardar confidencialidad respecto de éstos, obligación que subsistirá aun después de finalizar sus relaciones con el titular",
+      "Conservar los datos aunque ya no sean necesarios",
+      "Publicar el padrón de titulares en internet"
+    ],
+    "respuestaCorrecta": 1,
+    "fundamento": "Art. 21 LFPDPPP: El responsable o terceros que intervengan en el tratamiento deberán guardar confidencialidad, obligación que subsiste aun después de finalizar la relación con el titular."
+  }
+];
+
+    const TEMAS = [
+      { id: 1, short: "1. Bases APF", color: "#ef4444" },
+      { id: 2, short: "2. Planeación", color: "#f97316" },
+      { id: 3, short: "3. LGRA", color: "#eab308" },
+      { id: 4, short: "4. Transp.", color: "#22c55e" },
+      { id: 5, short: "5. Presup.", color: "#14b8a6" },
+      { id: 6, short: "6. Auster/SNA", color: "#06b6d4" },
+      { id: 7, short: "7. SPC", color: "#3b82f6" },
+      { id: 8, short: "8. Datos Pers.", color: "#8b5cf6" },
+      { id: 9, short: "9. Ética APF", color: "#ec4899" }
+    ];
+
+    // Estado persistente en localStorage
+    let state = {
+      soundEnabled: true,
+      correctByTopic: { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0 },
+      failedIds: [],
+      answeredIds: []
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("trivia_apf_ios_v1");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("trivia_apf_ios_v1", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Sintetizador Web Audio compatible con iOS Safari
+    let audioCtx = null;
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", vol = 0.15, delay = 0) {
+      if (!state.soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function soundTick() {
+      playTone(720, 0.035, "triangle", 0.12);
+    }
+
+    function soundWin() {
+      playTone(523.25, 0.12, "sine", 0.18, 0);
+      playTone(659.25, 0.12, "sine", 0.18, 0.10);
+      playTone(783.99, 0.22, "sine", 0.20, 0.20);
+    }
+
+    function soundLose() {
+      playTone(220, 0.18, "sawtooth", 0.14, 0);
+      playTone(165, 0.28, "sawtooth", 0.14, 0.15);
+    }
+
+    function soundClockBeep() {
+      playTone(880, 0.06, "sine", 0.09);
+    }
+
+    // Renderizar insignias en 2 filas (1-5 arriba, 6-9 abajo)
+    function renderBadges() {
+      const row1 = document.getElementById("badgesRow1");
+      const row2 = document.getElementById("badgesRow2");
+      row1.innerHTML = "";
+      row2.innerHTML = "";
+
+      TEMAS.forEach((t, idx) => {
+        const count = state.correctByTopic[t.id] || 0;
+        const mastered = count >= 3;
+        const div = document.createElement("div");
+        div.className = "badge-item" + (mastered ? " mastered" : "");
+        if (mastered) {
+          div.style.background = `linear-gradient(135deg, ${t.color}cc, ${t.color}66)`;
+        }
+        div.innerHTML = `
+          <span class="badge-num">${t.id}</span>
+          <span class="badge-prog">${Math.min(count, 3)}/3</span>
+        `;
+        if (idx < 5) row1.appendChild(div);
+        else row2.appendChild(div);
+      });
+
+      const errBtn = document.getElementById("reviewErrorsBtn");
+      document.getElementById("errorCount").textContent = state.failedIds.length;
+      errBtn.disabled = state.failedIds.length === 0;
+    }
+
+    // Ruleta en Canvas
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    const center = size / 2;
+    const radius = size / 2 - 10;
+    const centerBtnRadius = 82;
+    const sliceAngle = (2 * Math.PI) / TEMAS.length;
+
+    let currentAngle = 0;
+    let isSpinning = false;
+    let lastSectorIndex = -1;
+
+    function drawWheel() {
+      ctx.clearRect(0, 0, size, size);
+
+      TEMAS.forEach((tema, i) => {
+        const start = currentAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = tema.color;
+        ctx.fill();
+
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#0f172a";
+        ctx.stroke();
+
+        // Texto radial
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 23px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.shadowColor = "rgba(0,0,0,0.6)";
+        ctx.shadowBlur = 4;
+        ctx.fillText(tema.short, radius - 26, 8);
+        ctx.restore();
+      });
+
+      // Círculo central táctil "GIRAR"
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(center, center, centerBtnRadius + 8, 0, 2 * Math.PI);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fill();
+
+      const grad = ctx.createRadialGradient(center - 15, center - 15, 10, center, center, centerBtnRadius);
+      grad.addColorStop(0, "#38bdf8");
+      grad.addColorStop(1, "#1d4ed8");
+
+      ctx.beginPath();
+      ctx.arc(center, center, centerBtnRadius, 0, 2 * Math.PI);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#f8fafc";
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 28px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("GIRAR", center, center);
+      ctx.restore();
+    }
+
+    function getSectorAtPointer(angle) {
+      // El puntero está arriba (-Math.PI / 2)
+      const pointerPos = (1.5 * Math.PI - (angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      return Math.floor(pointerPos / sliceAngle) % TEMAS.length;
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      unlockAudio();
+      isSpinning = true;
+      document.getElementById("hintText").textContent = "Girando...";
+
+      const extraSpins = (5 + Math.random() * 4) * 2 * Math.PI;
+      const startAngle = currentAngle;
+      const targetAngle = startAngle + extraSpins;
+      const duration = 3400;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease out cubic
+        const ease = 1 - Math.pow(1 - progress, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * ease;
+
+        const currentSector = getSectorAtPointer(currentAngle);
+        if (currentSector !== lastSectorIndex) {
+          lastSectorIndex = currentSector;
+          soundTick();
+        }
+
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const selectedTema = TEMAS[currentSector];
+          document.getElementById("hintText").innerHTML = `Tema: <strong>${selectedTema.short}</strong>`;
+          setTimeout(() => openQuestionForTopic(selectedTema.id, false), 420);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Detectar toque únicamente en el círculo central de la ruleta
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+      const dist = Math.hypot(x - center, y - center);
+
+      if (dist <= centerBtnRadius + 10) {
+        spinWheel();
+      }
+    });
+
+    // Lógica de Preguntas y Temporizador
+    let timerInterval = null;
+    let timeLeft = 30;
+    let currentQuestion = null;
+    let isReviewMode = false;
+
+    function openQuestionForTopic(temaId, reviewMode) {
+      isReviewMode = reviewMode;
+      let pool = [];
+
+      if (reviewMode) {
+        pool = PREGUNTAS.filter(p => state.failedIds.includes(p.id));
+        if (pool.length === 0) return;
+      } else {
+        const topicQuestions = PREGUNTAS.filter(p => p.temaId === temaId);
+        const unseen = topicQuestions.filter(p => !state.answeredIds.includes(p.id));
+        pool = unseen.length > 0 ? unseen : topicQuestions;
+      }
+
+      currentQuestion = pool[Math.floor(Math.random() * pool.length)];
+      const temaInfo = TEMAS.find(t => t.id === currentQuestion.temaId);
+
+      const pill = document.getElementById("qTopicPill");
+      pill.textContent = reviewMode ? `Repaso · ${currentQuestion.temaNombre}` : currentQuestion.temaNombre;
+      pill.style.backgroundColor = temaInfo ? temaInfo.color : "#3b82f6";
+
+      document.getElementById("qLawTag").textContent = `${currentQuestion.ley} · ${currentQuestion.articulo}`;
+      document.getElementById("qText").textContent = currentQuestion.pregunta;
+
+      const optionsList = document.getElementById("optionsList");
+      optionsList.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      currentQuestion.opciones.forEach((optText, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<strong>${letters[index]})</strong> ${optText}`;
+        btn.onclick = () => handleAnswer(index);
+        optionsList.appendChild(btn);
+      });
+
+      document.getElementById("fundamentoCard").classList.remove("visible");
+      document.getElementById("questionModal").classList.add("active");
+
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 30;
+      const timerBox = document.getElementById("timerBox");
+      timerBox.textContent = timeLeft;
+      timerBox.classList.remove("warning");
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerBox.textContent = timeLeft;
+
+        if (timeLeft <= 5 && timeLeft > 0) {
+          timerBox.classList.add("warning");
+          soundClockBeep();
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleAnswer(-1); // Tiempo agotado
+        }
+      }, 1000);
+    }
+
+    function handleAnswer(selectedIndex) {
+      clearInterval(timerInterval);
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(b => b.disabled = true);
+
+      const correctIndex = currentQuestion.respuestaCorrecta;
+      const isCorrect = selectedIndex === correctIndex;
+
+      if (buttons[correctIndex]) {
+        buttons[correctIndex].classList.add("correct");
+      }
+      if (selectedIndex >= 0 && !isCorrect && buttons[selectedIndex]) {
+        buttons[selectedIndex].classList.add("wrong");
+      }
+
+      const resultTitle = document.getElementById("resultTitle");
+      if (isCorrect) {
+        soundWin();
+        resultTitle.textContent = "✅ ¡Respuesta Correcta!";
+        resultTitle.style.color = "#4ade80";
+
+        if (!state.answeredIds.includes(currentQuestion.id)) {
+          state.answeredIds.push(currentQuestion.id);
+        }
+        state.correctByTopic[currentQuestion.temaId] = (state.correctByTopic[currentQuestion.temaId] || 0) + 1;
+        state.failedIds = state.failedIds.filter(id => id !== currentQuestion.id);
+      } else {
+        soundLose();
+        resultTitle.textContent = selectedIndex === -1 ? "⏰ ¡Se acabó el tiempo!" : "❌ Incorrecto — Revisa el fundamento";
+        resultTitle.style.color = "#f87171";
+
+        if (!state.failedIds.includes(currentQuestion.id)) {
+          state.failedIds.push(currentQuestion.id);
+        }
+      }
+
+      saveState();
+      renderBadges();
+
+      document.getElementById("fundamentoText").textContent = currentQuestion.fundamento;
+      document.getElementById("fundamentoCard").classList.add("visible");
+    }
+
+    document.getElementById("nextQuestionBtn").addEventListener("click", () => {
+      if (isReviewMode && state.failedIds.length > 0) {
+        openQuestionForTopic(null, true);
+      } else {
+        document.getElementById("questionModal").classList.remove("active");
+        document.getElementById("hintText").innerHTML = 'Toca el centro <strong>GIRAR</strong> de la ruleta';
+      }
+    });
+
+    document.getElementById("reviewErrorsBtn").addEventListener("click", () => {
+      unlockAudio();
+      if (state.failedIds.length > 0) {
+        openQuestionForTopic(null, true);
+      }
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
+      if (state.soundEnabled) soundTick();
+      saveState();
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      if (confirm("¿Reiniciar tus insignias y progreso guardado?")) {
+        state.correctByTopic = { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0 };
+        state.failedIds = [];
+        state.answeredIds = [];
+        saveState();
+        renderBadges();
+      }
+    });
+
+    // Inicialización
+    loadState();
+    document.getElementById("soundToggleBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
+    renderBadges();
+    drawWheel();
+  </script>
+</body>
+</html>
